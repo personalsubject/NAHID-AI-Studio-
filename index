@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b16">
+<title>NAHID AI Studio</title>
+<style>
+:root{--bg:#080b16;--panel:#11182a;--line:#28334b;--purple:#8b78ff;--text:#f4f5ff;--muted:#a1abc1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{height:66px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0c1120;position:sticky;top:0;z-index:5}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px}
+.logo span{color:var(--purple)}
+.tag{font-size:10px;color:#b9b1ff;border:1px solid #51448b;border-radius:30px;padding:7px 10px}
+main{max-width:1100px;margin:auto;padding:20px 15px 50px}
+.hero{text-align:center;padding:35px 0 22px}
+.hero h1{font-size:clamp(28px,6vw,47px);margin:0 0 12px}
+.hero h1 span{color:var(--purple)}
+.hero p{color:var(--muted);line-height:1.7;font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:16px;margin:14px 0}
+h2{font-size:16px;margin:0 0 14px}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+label{display:block;font-size:13px;color:#d8dcf0;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px;background:#0a1020;color:white;border:1px solid #303c57;border-radius:9px;font-size:14px}
+textarea{min-height:90px;resize:vertical}
+button{background:var(--purple);border:0;color:white;padding:12px 16px;border-radius:9px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#28334c}
+.red{background:#673044}
+.upload{display:block;text-align:center;padding:25px 10px;border:1px dashed #7666dc;border-radius:12px;background:#171c32;cursor:pointer}
+.upload strong{display:block;margin-bottom:7px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin-top:14px}
+.photo{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#222}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo input{position:absolute;top:6px;left:6px;width:auto}
+.photo small{position:absolute;bottom:0;left:0;right:0;background:#000b;padding:5px;font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.photo .move{position:absolute;right:4px;top:4px;padding:4px 7px;font-size:11px}
+.two{display:grid;grid-template-columns:1fr;gap:1px}
+.status{background:#0a1020;padding:12px;border-radius:9px;margin-top:12px;color:#c4cbe0;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.rangeRow{display:flex;justify-content:space-between;font-size:12px;color:#cbd1e5;margin-top:14px}
+input[type=range]{padding:0;accent-color:var(--purple);margin:8px 0}
+.progress{height:8px;border-radius:10px;background:#28334b;overflow:hidden;margin-top:12px}
+#progressBar{height:100%;width:0;background:var(--purple);transition:width .2s}
+video{width:100%;max-height:430px;background:#000;border-radius:12px;margin-top:10px}
+footer{text-align:center;color:#77829b;font-size:11px;padding:25px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr;gap:14px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">NAHID <span>AI STUDIO</span></div>
+ <div class="tag">FREE BROWSER EDITOR</div>
+</header>
+
+<main>
+<section class="hero">
+ <h1>Create Your <span>Dream Video</span></h1>
+ <p>Photos + Music + Creative Editing<br>Make your video directly in your browser.</p>
+</section>
+
+<section class="panel">
+ <h2>01 / Photo Library</h2>
+ <label class="upload" for="photoFiles">
+  <strong>＋ Upload Multiple Photos</strong>
+  <span class="muted">Choose images from your device gallery</span>
+ </label>
+ <input id="photoFiles" type="file" accept="image/*" multiple hidden>
+ <div class="actions">
+  <button class="secondary" id="allBtn">Select All</button>
+  <button class="secondary" id="noneBtn">Deselect All</button>
+  <button class="secondary" id="smartBtn">Smart Select</button>
+  <button class="red" id="clearBtn">Clear</button>
+ </div>
+ <p class="muted" id="photoCount">No photos uploaded.</p>
+ <div class="grid" id="gallery"></div>
+</section>
+
+<div class="two">
+<section class="panel">
+ <h2>02 / Music Studio</h2>
+ <label class="upload" for="musicFile">
+  <strong>♫ Upload Your Music</strong>
+  <span class="muted">Choose MP3, WAV, M4A or supported audio</span>
+ </label>
+ <input id="musicFile" type="file" accept="audio/*" hidden>
+ <div id="musicInfo" class="status">No audio selected. Music is optional.</div>
+ <audio id="audio" controls style="width:100%;margin-top:12px;display:none"></audio>
+ <button id="beatBtn" class="secondary" style="width:100%;margin-top:12px">Analyze Music Beats</button>
+ <div id="beatInfo" class="status">Beat analysis is not started.</div>
+</section>
+
+<section class="panel">
+ <h2>03 / Creative Prompt</h2>
+ <label for="prompt">Describe your video</label>
+ <textarea id="prompt" placeholder="Example: Make a cinematic nature video with dreamy colors and smooth transitions."></textarea>
+ <label for="style">Color Style</label>
+ <select id="style">
+  <option value="cinematic">Cinematic</option>
+  <option value="nature">Nature Green</option>
+  <option value="warm">Warm Aesthetic</option>
+  <option value="vintage">Vintage Film</option>
+  <option value="bw">Black & White</option>
+  <option value="vivid">Vibrant</option>
+  <option value="soft">Soft Dreamy</option>
+  <option value="normal">Original</option>
+ </select>
+ <label for="transition">Transition</label>
+ <select id="transition">
+  <option value="fade">Smooth Fade</option>
+  <option value="zoom">Zoom</option>
+  <option value="slide">Slide</option>
+  <option value="cut">Simple Cut</option>
+ </select>
+ <label for="duration">Seconds per photo</label>
+ <select id="duration">
+  <option value="2">2 seconds</option>
+  <option value="3" selected>3 seconds</option>
+  <option value="4">4 seconds</option>
+  <option value="5">5 seconds</option>
+  <option value="6">6 seconds</option>
+ </select>
+ <label for="resolution">Video Resolution</label>
+ <select id="resolution">
+  <option value="720">HD 1280 × 720</option>
+  <option value="1080">Full HD 1920 × 1080</option>
+ </select>
+</section>
+</div>
+
+<section class="panel">
+ <h2>04 / Color Grading</h2>
+ <p class="muted">Adjust your video's brightness, contrast and color intensity.</p>
+
+ <div class="rangeRow"><span>Brightness</span><span id="brightnessVal">100%</span></div>
+ <input id="brightness" type="range" min="50" max="150" value="100">
+
+ <div class="rangeRow"><span>Contrast</span><span id="contrastVal">110%</span></div>
+ <input id="contrast" type="range" min="50" max="180" value="110">
+
+ <div class="rangeRow"><span>Saturation</span><span id="saturationVal">110%</span></div>
+ <input id="saturation" type="range" min="0" max="200" value="110">
+
+ <div class="rangeRow"><span>Warmth</span><span id="warmthVal">0</span></div>
+ <input id="warmth" type="range" min="-50" max="50" value="0">
+
+ <div class="actions">
+  <button class="secondary" id="resetColor">Reset Colors</button>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>05 / Generate Video</h2>
+ <p class="muted">Your video is created locally on your device. Keep this page open until rendering finishes.</p>
+ <button id="createBtn" style="width:100%;padding:16px;font-size:16px">✦ CREATE MY VIDEO</button>
+ <div class="progress"><div id="progressBar"></div></div>
+ <div class="status" id="status">Ready. Upload photos to get started.</div>
+</section>
+
+<section class="panel">
+ <h2>06 / Video Preview & Export</h2>
+ <video id="preview" controls playsinline></video>
+ <div class="actions">
+  <button id="downloadBtn" disabled>↓ Download Video</button>
+ </div>
+ <div class="status">Export format: WebM. The available format depends on your browser.</div>
+</section>
+</main>
+
+<footer>NAHID AI STUDIO · Browser Video Creator</footer>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+let photos=[];
+let musicURL=null;
+let beatTimes=[];
+let outputURL=null;
+let rendering=false;
+
+const canvas=document.createElement("canvas");
+let ctx=canvas.getContext("2d",{alpha:false});
+
+function status(t){$("status").textContent=t}
+function progress(n){$("progressBar").style.width=Math.max(0,Math.min(100,n))+"%"}
+
+function selectedPhotos(){return photos.filter(p=>p.selected)}
+
+function refreshGallery(){
+ const gallery=$("gallery");
+ gallery.innerHTML="";
+ photos.forEach((p,i)=>{
+  const box=document.createElement("div");
+  box.className="photo";
+  const img=document.createElement("img");
+  img.src=p.url;
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.checked=p.selected;
+  check.title="Include this photo";
+  check.onchange=()=>{p.selected=check.checked;updateCount()};
+  const name=document.createElement("small");
+  name.textContent=(i+1)+". "+p.file.name;
+  const move=document.createElement("button");
+  move.className="move secondary";
+  move.textContent="↕";
+  move.title="Move photo down";
+  move.onclick=()=>{
+   if(i<photos.length-1){
+    [photos[i],photos[i+1]]=[photos[i+1],photos[i]];
+    refreshGallery();
+   }
+  };
+  box.append(img,check,name,move);
+  gallery.appendChild(box);
+ });
+ updateCount();
+}
+function updateCount(){
+ $("photoCount").textContent=photos.length+" uploaded · "+selectedPhotos().length+" selected";
+}
+$("photoFiles").onchange=e=>{
+ [...e.target.files].forEach(file=>{
+  if(!file.type.startsWith("image/"))return;
+  const url=URL.createObjectURL(file);
+  const p={file,url,selected:true,width:0,height:0};
+  photos.push(p);
+  const img=new Image();
+  img.onload=()=>{p.width=img.naturalWidth;p.height=img.naturalHeight};
+  img.src=url;
+ });
+ refreshGallery();
+ e.target.value="";
+};
+$("allBtn").onclick=()=>{photos.forEach(p=>p.selected=true);refreshGallery()};
+$("noneBtn").onclick=()=>{photos.forEach(p=>p.selected=false);refreshGallery()};
+$("clearBtn").onclick=()=>{
+ photos.forEach(p=>URL.revokeObjectURL(p.url));
+ photos=[];
+ refreshGallery();
+};
+$("smartBtn").onclick=()=>{
+ if(!photos.length)return status("Upload some photos first.");
+ photos.sort((a,b)=>(b.width*b.height)-(a.width*a.height));
+ photos.forEach((p,i)=>p.selected=i<Math.max(1,Math.ceil(photos.length*.7)));
+ refreshGallery();
+ status("Smart Select sorted photos by image resolution. This is a simple quality heuristic, not AI recognition.");
+};
+
+$("musicFile").onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(musicURL)URL.revokeObjectURL(musicURL);
+ musicURL=URL.createObjectURL(file);
+ $("audio").src=musicURL;
+ $("audio").style.display="block";
+ $("musicInfo").textContent="Selected: "+file.name+" ("+(file.size/1024/1024).toFixed(2)+" MB)";
+ $("beatInfo").textContent="Analyze music to detect possible beat peaks.";
+ beatTimes=[];
+ e.target.value="";
+};
+
+$("beatBtn").onclick=async()=>{
+ const file=$("musicFile").files[0];
+ if(!file && !musicURL)return $("beatInfo").textContent="Upload an audio file first.";
+ try{
+  $("beatInfo").textContent="Analyzing audio...";
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const ac=new AC();
+  const response=await fetch(musicURL);
+  const buffer=await ac.decodeAudioData(await response.arrayBuffer());
+  const data=buffer.getChannelData(0);
+  const size=Math.floor(buffer.sampleRate*.1);
+  const energy=[];
+  for(let i=0;i<data.length;i+=size){
+   let sum=0,count=0;
+   for(let j=i;j<Math.min(i+size,data.length);j+=4){sum+=data[j]*data[j];count++}
+   energy.push(Math.sqrt(sum/Math.max(count,1)));
+  }
+  const avg=energy.reduce((a,b)=>a+b,0)/Math.max(energy.length,1);
+  beatTimes=[];
+  let last=-1;
+  for(let i=1;i<energy.length-1;i++){
+   if(energy[i]>avg*1.4 && energy[i]>energy[i-1] && energy[i]>=energy[i+1]){
+    const t=i*.1;
+    if(t-last>.3){beatTimes.push(t);last=t}
+   }
+  }
+  $("beatInfo").textContent="Analysis complete. "+beatTimes.length+" possible beat peaks found. The editor can use these to guide image changes.";
+  await ac.close();
+ }catch(err){
+  $("beatInfo").textContent="Could not analyze this audio. Try a supported MP3 or WAV file.";
+ }
+};
+
+["brightness","contrast","saturation","warmth"].forEach(id=>{
+ $(id).oninput=()=>$(id+"Val").textContent=$(id).value+(id==="warmth"?"":"%");
+});
+$("resetColor").onclick=()=>{
+ $("brightness").value=100;
+ $("contrast").value=110;
+ $("saturation").value=110;
+ $("warmth").value=0;
+ ["brightness","contrast","saturation","warmth"].forEach(id=>{
+  $(id).dispatchEvent(new Event("input"));
+ });
+};
+
+function filterString(){
+ const b=Number($("brightness").value);
+ const c=Number($("contrast").value);
+ const s=Number($("saturation").value);
+ const w=Number($("warmth").value);
+ let extra="";
+ switch($("style").value){
+  case "cinematic":extra=" saturate(1.12) contrast(1.08)";break;
+  case "nature":extra=" saturate(1.35) hue-rotate(-8deg)";break;
+  case "warm":extra=" sepia(.22) saturate(1.2)";break;
+  case "vintage":extra=" sepia(.42) saturate(.8)";break;
+  case "bw":extra=" grayscale(1)";break;
+  case "vivid":extra=" saturate(1.55)";break;
+  case "soft":extra=" saturate(.85) brightness(1.06)";break;
+ }
+ return "brightness("+b+"%) contrast("+c+"%) saturate("+s+"%) sepia("+Math.max(0,w)/100+")"+extra;
+}
+
+function drawImageCover(img,scale=1,offsetX=0){
+ const W=canvas.width,H=canvas.height;
+ const ratio=Math.max(W/img.naturalWidth,H/img.naturalHeight)*scale;
+ const dw=img.naturalWidth*ratio,dh=img.naturalHeight*ratio;
+ ctx.drawImage(img,(W-dw)/2+offsetX,(H-dh)/2,dw,dh);
+}
+
+function renderFrame(images,time,total,photoDuration){
+ const transition=$("transition").value;
+ let index=Math.floor(time/photoDuration);
+ let local=(time%photoDuration)/photoDuration;
+ if(beatTimes.length>1){
+  let beatIndex=0;
+  for(let i=0;i<beatTimes.length;i++){
+   if(beatTimes[i]<=time)beatIndex=i;
+   else break;
+  }
+  if(time>0 && beatTimes.length>3){
+   const beatStep=Math.max(1,Math.round(3/Math.max(.3,beatTimes[1]-beatTimes[0])));
+   index=Math.floor(beatIndex/beatStep);
+   local=(time%photoDuration)/photoDuration;
+  }
+ }
+ index=Math.min(images.length-1,index%images.length);
+ const next=(index+1)%images.length;
+ const W=canvas.width,H=canvas.height;
+ ctx.save();
+ ctx.fillStyle="#000";
+ ctx.fillRect(0,0,W,H);
+ ctx.filter=filterString();
+
+ if(transition==="fade" && local>.82){
+  drawImageCover(images[index],1);
+  ctx.globalAlpha=Math.min(1,(local-.82)/.18);
+  drawImageCover(images[next],1);
+ }else if(transition==="slide" && local>.82){
+  const k=(local-.82)/.18;
+  drawImageCover(images[index],1,-k*W);
+  drawImageCover(images[next],1,(1-k)*W);
+ }else if(transition==="zoom"){
+  const z=1+local*.07;
+  drawImageCover(images[index],z);
+ }else{
+  drawImageCover(images[index],1);
+ }
+ ctx.restore();
+}
+
+function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+
+async function makeVideo(){
+ if(rendering)return;
+ const list=selectedPhotos();
+ if(!list.length)return status("Please upload and select at least one photo.");
+ if(!canvas.captureStream || !window.MediaRecorder)return status("Your browser does not support video recording. Please use an updated Chrome browser.");
+
+ rendering=true;
+ $("createBtn").disabled=true;
+ $("downloadBtn").disabled=true;
+ progress(0);
+ status("Loading photos...");
+ try{
+  const images=await Promise.all(list.map(p=>new Promise((resolve,reject)=>{
+   const img=new Image();
+   img.onload=()=>resolve(img);
+   img.onerror=()=>reject(new Error("A photo could not be loaded."));
+   img.src=p.url;
+  })));
+
+  const size=$("resolution").value;
+  canvas.width=size==="1080"?1920:1280;
+  canvas.height=size==="1080"?1080:720;
+
+  const photoDuration=Number($("duration").value);
+  const audio=$("audio");
+  const hasMusic=!!musicURL;
+  let total=images.length*photoDuration;
+
+  if(hasMusic){
+   await new Promise(resolve=>{
+    if(audio.readyState>=1)resolve();
+    else {audio.onloadedmetadata=resolve;audio.onerror=resolve}
+   });
+   if(Number.isFinite(audio.duration)&&audio.duration>0)total=audio.duration;
+  }
+  total=Math.max(1,Math.min(total,600));
+
+  const videoStream=canvas.captureStream(30);
+  let finalStream=videoStream;
+  let audioContext=null;
+  let audioSource=null;
+
+  if(hasMusic){
+   const AC=window.AudioContext||window.webkitAudioContext;
+   audioContext=new AC();
+   audioSource=audioContext.createMediaElementSource(audio);
+   const destination=audioContext.createMediaStreamDestination();
+   audioSource.connect(destination);
+   audioSource.connect(audioContext.destination);
+   destination.stream.getAudioTracks().forEach(track=>videoStream.addTrack(track));
+  }
+
+  const mimeTypes=[
+   "video/webm;codecs=vp9,opus",
+   "video/webm;codecs=vp8,opus",
+   "video/webm"
+  ];
+  const mime=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t));
+  const recorder=new MediaRecorder(finalStream,mime?{mimeType:mime}:undefined);
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const stopped=new Promise(resolve=>recorder.onstop=resolve);
+
+  recorder.start(500);
+  if(hasMusic){
+   audio.currentTime=0;
+   if(audioContext.state==="suspended")await audioContext.resume();
+   await audio.play();
+  }
+
+  status("Creating video... Please wait.");
+  const start=performance.now();
+  let lastTime=0;
+
+  await new Promise((resolve,reject)=>{
+   function frame(now){
+    try{
+     const elapsed=(now-start)/1000;
+     const t=Math.min(elapsed,total);
+     renderFrame(images,t,total,photoDuration);
+     if(now-lastTime>100){
+      progress(t/total*100);
+      status("Rendering video: "+Math.floor(t/total*100)+"% · "+t.toFixed(1)+" / "+total.toFixed(1)+" seconds");
+      lastTime=now;
+     }
+     if(t>=total){resolve();return}
+     requestAnimationFrame(frame);
+    }catch(err){reject(err)}
+   }
+   requestAnimationFrame(frame);
+  });
+
+  if(hasMusic)audio.pause();
+  recorder.stop();
+  await stopped;
+  videoStream.getTracks().forEach(track=>track.stop());
+  if(audioContext)await audioContext.close();
+
+  const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+  if(outputURL)URL.revokeObjectURL(outputURL);
+  outputURL=URL.createObjectURL(blob);
+  $("preview").src=outputURL;
+  $("downloadBtn").disabled=false;
+  progress(100);
+  status("Video created successfully! Size: "+(blob.size/1024/1024).toFixed(2)+" MB. You can preview and download it.");
+ }catch(err){
+  console.error(err);
+  status("Video creation failed: "+(err.message||"Unknown error")+". Try fewer photos or a lower resolution.");
+ }finally{
+  rendering=false;
+  $("createBtn").disabled=false;
+ }
+}
+
+$("createBtn").onclick=makeVideo;
+
+$("downloadBtn").onclick=()=>{
+ if(!outputURL)return;
+ const a=document.createElement("a");
+ a.href=outputURL;
+ a.download="NAHID_AI_STUDIO_VIDEO.webm";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+};
+window.addEventListener("beforeunload",()=>{
+ photos.forEach(p=>URL.revokeObjectURL(p.url));
+ if(musicURL)URL.revokeObjectURL(musicURL);
+ if(outputURL)URL.revokeObjectURL(outputURL);
+});
+</script>
+</body>
+</html>
